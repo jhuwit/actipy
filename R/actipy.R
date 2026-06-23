@@ -256,7 +256,7 @@ acti_py_read_device = function(
 #' @param data A data frame with `time`, `x`, `y`, and `z` columns, or a
 #' Python pandas DataFrame with a DatetimeIndex.
 #' @param sample_rate Sample rate in Hz.
-#' @inheritParams read_device
+#' @inheritParams acti_py_read_device
 #'
 #' @return A list with `data` and `info` elements returned by Python
 #' `actipy.process()`.
