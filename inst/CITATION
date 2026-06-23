@@ -1,0 +1,13 @@
+citHeader("To cite the upstream Python actipy package, use:")
+
+bibentry(
+  bibtype = "Manual",
+  title = "actipy: Python toolkit to process wearable sensor data",
+  author = c(
+    person("Shing", "Chan"),
+    person("Aiden", "Doherty")
+  ),
+  year = "2021",
+  doi = "10.5281/zenodo.14514488",
+  url = "https://github.com/OxWearables/actipy"
+)

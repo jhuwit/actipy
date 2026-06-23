@@ -1,0 +1,14 @@
+^\.DS_Store$
+^\.Rhistory$
+^\.github$
+^\.\.Rcheck$
+^R/\.DS_Store$
+^inst/\.DS_Store$
+^inst/extdata/\.DS_Store$
+^tests/\.DS_Store$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.positai$
+^\.claude$
+^README\.Rmd$
+^LICENSE\.md$
