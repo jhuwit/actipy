@@ -6,6 +6,8 @@
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/jhuwit/actipy/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jhuwit/actipy/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/jhuwit/actipy/graph/badge.svg)](https://app.codecov.io/gh/jhuwit/actipy)
 <!-- badges: end -->
 
 The goal of `actipy` is to provide R wrappers for the Python
@@ -34,8 +36,8 @@ actipy::actipy_version()
 
 ## Device Files
 
-Use `acti_py_read_device()` to read and process a supported accelerometer
-device file:
+Use `acti_py_read_device()` to read and process a supported
+accelerometer device file:
 
 ``` r
 library(actipy)
@@ -48,12 +50,12 @@ out = acti_py_read_device(
   resample_hz = 50
 )
 #> Decompressing...Decompressing... Done! (0.00s)
-#> Reading file...Reading file... Done! (0.14s)
+#> Reading file...Reading file... Done! (0.27s)
 #> Converting to dataframe...Converting to dataframe... Done! (0.03s)
-#> Quality control...Quality control... Done! (0.01s)
-#> Lowpass filter...Lowpass filter... Done! (0.04s)
-#> Gravity calibration...Gravity calibration... Done! (0.01s)
-#> Nonwear detection...Nonwear detection... Done! (0.01s)
+#> Quality control...Quality control... Done! (0.02s)
+#> Lowpass filter...Lowpass filter... Done! (0.07s)
+#> Gravity calibration...Gravity calibration... Done! (0.02s)
+#> Nonwear detection...Nonwear detection... Done! (0.03s)
 #> Resampling...Resampling... Done! (0.03s)
 
 data = out$data
@@ -62,8 +64,8 @@ info = out$info
 
 ## Data Frames
 
-Use `acti_py_process()` for an existing R data frame. The data frame must
-contain `time`, `x`, `y`, and `z` columns.
+Use `acti_py_process()` for an existing R data frame. The data frame
+must contain `time`, `x`, `y`, and `z` columns.
 
 ``` r
 data = data.frame(

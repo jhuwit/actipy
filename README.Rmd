@@ -18,6 +18,7 @@ library(actipy)
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/jhuwit/actipy/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jhuwit/actipy/actions/workflows/R-CMD-check.yaml)
+[![Codecov test coverage](https://codecov.io/gh/jhuwit/actipy/graph/badge.svg)](https://app.codecov.io/gh/jhuwit/actipy)
 <!-- badges: end -->
 
 The goal of `actipy` is to provide R wrappers for the Python
