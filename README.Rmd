@@ -48,11 +48,11 @@ actipy::actipy_version()
 
 Use `read_device()` to read and process a supported accelerometer device file:
 
-```{r, eval = FALSE}
+```{r}
 library(actipy)
 
 out = read_device(
-  "sample.cwa.gz",
+  system.file("extdata/ax3_testfile.cwa.gz", package = "actipy"),
   lowpass_hz = 20,
   calibrate_gravity = TRUE,
   detect_nonwear = TRUE,

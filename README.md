@@ -15,8 +15,8 @@ The goal of `actipy` is to provide R wrappers for the Python
 
 ## Install the Python Module
 
-The R package uses `reticulate` to call Python. With a managed reticulate
-environment, the Python dependency can be declared with:
+The R package uses `reticulate` to call Python. With a managed
+reticulate environment, the Python dependency can be declared with:
 
 ``` r
 Sys.setenv(RETICULATE_PYTHON = "managed")
@@ -41,12 +41,20 @@ file:
 library(actipy)
 
 out = read_device(
-  "sample.cwa.gz",
+  system.file("extdata/ax3_testfile.cwa.gz", package = "actipy"),
   lowpass_hz = 20,
   calibrate_gravity = TRUE,
   detect_nonwear = TRUE,
   resample_hz = 50
 )
+#> Decompressing...Decompressing... Done! (0.00s)
+#> Reading file...Reading file... Done! (0.14s)
+#> Converting to dataframe...Converting to dataframe... Done! (0.03s)
+#> Quality control...Quality control... Done! (0.01s)
+#> Lowpass filter...Lowpass filter... Done! (0.04s)
+#> Gravity calibration...Gravity calibration... Done! (0.01s)
+#> Nonwear detection...Nonwear detection... Done! (0.01s)
+#> Resampling...Resampling... Done! (0.03s)
 
 data = out$data
 info = out$info
@@ -54,8 +62,8 @@ info = out$info
 
 ## Data Frames
 
-Use `process()` for an existing R data frame. The data frame must contain
-`time`, `x`, `y`, and `z` columns.
+Use `process()` for an existing R data frame. The data frame must
+contain `time`, `x`, `y`, and `z` columns.
 
 ``` r
 data = data.frame(
