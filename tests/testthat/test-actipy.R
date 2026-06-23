@@ -193,7 +193,7 @@ test_that("read_device delegates to actipy.read_device", {
     .package = "actipy"
   )
 
-  result = read_device(
+  result = acti_py_read_device(
     input,
     lowpass_hz = FALSE,
     calibrate_gravity = FALSE,
@@ -226,6 +226,30 @@ test_that("read_device delegates to actipy.read_device", {
   expect_false(captured$verbose)
 })
 
+test_that("acti_py_read_device_basic delegates to actipy._read_device", {
+  captured = NULL
+  input = tempfile(fileext = ".cwa")
+  writeLines("device", input)
+
+  testthat::local_mocked_bindings(
+    actipy_reader_import = function(convert = TRUE) {
+      expect_false(convert)
+      list(`_read_device` = function(input_file, verbose) {
+        captured <<- list(input_file = input_file, verbose = verbose)
+        list("raw-data", list(Device = "test"))
+      })
+    },
+    .package = "actipy"
+  )
+
+  result = acti_py_read_device_basic(input, verbose = FALSE)
+
+  expect_equal(result$data, "raw-data")
+  expect_equal(result$info$Device, "test")
+  expect_equal(captured$input_file, normalizePath(input, winslash = "/"))
+  expect_false(captured$verbose)
+})
+
 test_that("process converts data and delegates to actipy.process", {
   captured = NULL
   py_data = list(pandas = TRUE)
@@ -253,7 +277,7 @@ test_that("process converts data and delegates to actipy.process", {
     z = 3
   )
 
-  result = process(data, sample_rate = 10, detect_nonwear = FALSE)
+  result = acti_py_process(data, sample_rate = 10, detect_nonwear = FALSE)
 
   expect_equal(captured$data_in, data)
   expect_identical(captured$args$data, py_data)
@@ -264,15 +288,19 @@ test_that("process converts data and delegates to actipy.process", {
 })
 
 test_that("wrappers validate arguments before invoking Python", {
-  expect_error(read_device("missing.csv"))
-  expect_error(read_device(tempfile(), lowpass_hz = "20"))
-  expect_error(read_device(tempfile(), skipdays = 1.5))
+  expect_error(acti_py_read_device("missing.csv"))
+  expect_error(acti_py_read_device(tempfile(), lowpass_hz = "20"))
+  expect_error(acti_py_read_device(tempfile(), skipdays = 1.5))
+  expect_error(acti_py_read_device_basic("missing.csv"))
+  expect_error(acti_py_read_device_basic(tempfile(), verbose = c(TRUE, FALSE)))
 
-  expect_error(process(data.frame(), sample_rate = 0))
-  expect_error(process(data.frame(), sample_rate = "10"))
-  expect_error(process(data.frame(time = Sys.time(), x = 1, y = 2, z = 3),
-                       sample_rate = 10,
-                       detect_nonwear = c(TRUE, FALSE)))
+  expect_error(acti_py_process(data.frame(), sample_rate = 0))
+  expect_error(acti_py_process(data.frame(), sample_rate = "10"))
+  expect_error(acti_py_process(
+    data.frame(time = Sys.time(), x = 1, y = 2, z = 3),
+    sample_rate = 10,
+    detect_nonwear = c(TRUE, FALSE)
+  ))
 })
 
 test_that(".onLoad declares the Python dependency", {

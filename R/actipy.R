@@ -57,6 +57,10 @@ actipy_import = function(convert = TRUE) {
   reticulate::import("actipy", convert = convert)
 }
 
+actipy_reader_import = function(convert = TRUE) {
+  reticulate::import("actipy.reader", convert = convert)
+}
+
 py_to_r_if_needed = function(x) {
   if (inherits(x, "python.builtin.object")) {
     reticulate::py_to_r(x)
@@ -140,6 +144,36 @@ actipy_to_pandas = function(data) {
   py_data$set_index("time")
 }
 
+#' Read an Accelerometer Device File Without Processing
+#'
+#' @param input_file Path to an accelerometer file.
+#' @param verbose Print progress messages from `actipy`.
+#'
+#' @return A list with `data` and `info` elements returned by Python
+#' `actipy._read_device()`.
+#' @export
+#'
+#' @examples
+#' \dontrun{
+#' out = acti_py_read_device_basic(
+#'   system.file("extdata/ax3_testfile.cwa.gz", package = "actipy")
+#' )
+#' }
+acti_py_read_device_basic = function(
+    input_file,
+    verbose = TRUE
+) {
+  assertthat::assert_that(
+    assertthat::is.string(input_file),
+    assertthat::is.readable(input_file),
+    null_or_logical(verbose)
+  )
+
+  input_file = normalizePath(path.expand(input_file), winslash = "/")
+  reader = actipy_reader_import(convert = FALSE)
+  actipy_tuple_to_list(reader$`_read_device`(input_file, verbose))
+}
+
 #' Read and Process an Accelerometer Device File
 #'
 #' @param input_file Path to an accelerometer file. `actipy` supports CWA,
@@ -170,9 +204,9 @@ actipy_to_pandas = function(data) {
 #'
 #' @examples
 #' \dontrun{
-#' out = read_device(system.file("extdata/ax3_testfile.cwa.gz", package = "actipy"))
+#' out = acti_py_read_device(system.file("extdata/ax3_testfile.cwa.gz", package = "actipy"))
 #' }
-read_device = function(
+acti_py_read_device = function(
     input_file,
     lowpass_hz = 20L,
     calibrate_gravity = TRUE,
@@ -237,10 +271,19 @@ read_device = function(
 #'   z = 1
 #' )
 #' if (actipy_check()) {
-#'   out = process(data, sample_rate = 10)
+#'  out = acti_py_process(data, sample_rate = 10)
+#'  file = system.file("extdata/ax3_testfile.cwa.gz", package = "actipy")
+#'  out = acti_py_read_device(file,
+#'      lowpass_hz = FALSE,
+#'      calibrate_gravity = FALSE,
+#'      detect_nonwear = FALSE,
+#'      resample_hz = FALSE)
+#'   sample_rate = out$info$SampleRate
+#'   data = out$data
+#'  out = acti_py_process(data, sample_rate = sample_rate)
 #' }
 #' }
-process = function(
+acti_py_process = function(
     data,
     sample_rate = NULL,
     lowpass_hz = 20L,
