@@ -125,6 +125,45 @@ test_that("actipy_version delegates to module_version", {
   expect_equal(actipy_version(), "actipy-version")
 })
 
+test_that("actipy import helpers delegate to reticulate", {
+  captured = list()
+
+  testthat::local_mocked_bindings(
+    import = function(module, convert = TRUE) {
+      captured[[length(captured) + 1L]] <<- list(
+        module = module,
+        convert = convert
+      )
+      paste0(module, "-module")
+    },
+    .package = "reticulate"
+  )
+
+  expect_equal(actipy:::actipy_import(convert = FALSE), "actipy-module")
+  expect_equal(
+    actipy:::actipy_reader_import(convert = FALSE),
+    "actipy.reader-module"
+  )
+  expect_equal(
+    captured,
+    list(
+      list(module = "actipy", convert = FALSE),
+      list(module = "actipy.reader", convert = FALSE)
+    )
+  )
+})
+
+test_that("actipy_reset_index names and resets a DataFrame index", {
+  data = new.env(parent = emptyenv())
+  data$index = new.env(parent = emptyenv())
+  data$reset_index = function() {
+    expect_equal(data$index$name, "time")
+    "reset-data"
+  }
+
+  expect_equal(actipy:::actipy_reset_index(data), "reset-data")
+})
+
 test_that("actipy_data_to_r resets a Python DataFrame index to time", {
   py_data = list(pandas = TRUE)
   class(py_data) = "python.builtin.object"
@@ -175,6 +214,57 @@ test_that("actipy_tuple_to_list extracts Python tuples with zero-based indexes",
 
   expect_equal(result$data, "python-data")
   expect_equal(result$info, "python-info")
+})
+
+test_that("actipy_to_pandas returns Python objects unchanged", {
+  py_data = list(pandas = TRUE)
+  class(py_data) = "python.builtin.object"
+
+  expect_identical(actipy:::actipy_to_pandas(py_data), py_data)
+})
+
+test_that("actipy_to_pandas converts R data frames to indexed pandas data", {
+  captured = list()
+  py_data = new.env(parent = emptyenv())
+  py_data$`__getitem__` = function(name) {
+    captured$getitem <<- name
+    "time-column"
+  }
+  py_data$`__setitem__` = function(name, value) {
+    captured$setitem <<- list(name = name, value = value)
+    invisible(NULL)
+  }
+  py_data$set_index = function(name) {
+    captured$index <<- name
+    "indexed-data"
+  }
+
+  testthat::local_mocked_bindings(
+    import = function(module, convert = TRUE) {
+      expect_equal(module, "pandas")
+      expect_false(convert)
+      list(to_datetime = function(x) paste0("datetime-", x))
+    },
+    r_to_py = function(x) {
+      captured$r_data <<- x
+      py_data
+    },
+    .package = "reticulate"
+  )
+
+  data = data.frame(
+    time = as.POSIXct("2024-01-01 00:00:00", tz = "UTC"),
+    x = 1,
+    y = 2,
+    z = 3
+  )
+
+  expect_equal(actipy:::actipy_to_pandas(data), "indexed-data")
+  expect_equal(captured$getitem, "time")
+  expect_equal(captured$setitem$name, "time")
+  expect_equal(captured$setitem$value, "datetime-time-column")
+  expect_equal(captured$index, "time")
+  expect_equal(captured$r_data, data)
 })
 
 test_that("read_device delegates to actipy.read_device", {
@@ -285,6 +375,44 @@ test_that("process converts data and delegates to actipy.process", {
   expect_false(captured$args$detect_nonwear)
   expect_equal(result$data, "processed")
   expect_equal(result$info$SampleRate, 10)
+})
+
+test_that("process infers sample rate when omitted", {
+  captured = NULL
+  py_data = list(pandas = TRUE)
+  class(py_data) = "python.builtin.object"
+
+  testthat::local_mocked_bindings(
+    get_sample_rate = function(data, sample_rate = NULL) {
+      expect_null(sample_rate)
+      expect_s3_class(data, "data.frame")
+      25
+    },
+    .package = "actibase"
+  )
+  testthat::local_mocked_bindings(
+    actipy_to_pandas = function(data) py_data,
+    actipy_import = function(convert = TRUE) {
+      expect_false(convert)
+      list(process = function(...) {
+        captured <<- list(...)
+        list("processed", list(SampleRate = 25))
+      })
+    },
+    .package = "actipy"
+  )
+
+  data = data.frame(
+    time = as.POSIXct("2024-01-01 00:00:00", tz = "UTC") + 0:9,
+    x = 1,
+    y = 2,
+    z = 3
+  )
+
+  result = acti_py_process(data, detect_nonwear = FALSE)
+
+  expect_equal(captured$sample_rate, 25)
+  expect_equal(result$info$SampleRate, 25)
 })
 
 test_that("wrappers validate arguments before invoking Python", {

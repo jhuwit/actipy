@@ -34,13 +34,13 @@ actipy::actipy_version()
 
 ## Device Files
 
-Use `read_device()` to read and process a supported accelerometer device
-file:
+Use `acti_py_read_device()` to read and process a supported accelerometer
+device file:
 
 ``` r
 library(actipy)
 
-out = read_device(
+out = acti_py_read_device(
   system.file("extdata/ax3_testfile.cwa.gz", package = "actipy"),
   lowpass_hz = 20,
   calibrate_gravity = TRUE,
@@ -62,7 +62,7 @@ info = out$info
 
 ## Data Frames
 
-Use `process()` for an existing R data frame. The data frame must
+Use `acti_py_process()` for an existing R data frame. The data frame must
 contain `time`, `x`, `y`, and `z` columns.
 
 ``` r
@@ -73,5 +73,5 @@ data = data.frame(
   z = 1
 )
 
-out = process(data, sample_rate = 10)
+out = acti_py_process(data, sample_rate = 10)
 ```
